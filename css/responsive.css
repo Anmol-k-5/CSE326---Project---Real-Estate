@@ -41,7 +41,8 @@
     }
 
     /* Calculator side-by-side stays balanced */
-    .calc-grid {
+    .calc-grid,
+    .calculator-body {
         grid-template-columns: 1fr;
         gap: 24px;
     }

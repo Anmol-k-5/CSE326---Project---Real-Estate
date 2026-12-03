@@ -1309,6 +1309,25 @@ button, input, select, textarea {
     border-top-color: #334155;
 }
 
+[data-theme="dark"] .calc-breakdown-row--total .calc-breakdown-label {
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .calc-breakdown-row--total .calc-breakdown-val {
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .calculator-tag {
+    background-color: rgba(37, 99, 235, 0.18);
+    border-color: #1e40af;
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .calc-hint,
+[data-theme="dark"] .calc-slider-scale {
+    color: #94a3b8;
+}
+
 [data-theme="dark"] .calc-nav-tabs {
     background-color: #0f172a;
 }
