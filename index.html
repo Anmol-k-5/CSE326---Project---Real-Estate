@@ -80,22 +80,16 @@
                         Handpicked luxury apartments, contemporary duplex villas, and panoramic penthouses with 100% price transparency and zero hidden brokerage fees.
                     </p>
 
-                    <!-- Quick Search Bar in Hero -->
-                    <div class="hero-search-wrap">
-                        <input 
-                            type="text" 
-                            id="heroQuickSearch" 
-                            class="hero-search-input"
-                            placeholder="Enter city, locality, or project (e.g. Worli, Whitefield, Assagao)..." 
-                        />
-                        <button 
-                            type="button" 
-                            class="btn btn--primary btn--md hero-search-btn" 
+                    <!-- Direct Action Button to All Properties Search Section -->
+                    <div style="display: flex; justify-content: center; margin-top: 8px;">
+                        <a 
+                            href="properties.html#filterSection" 
+                            class="btn btn--primary btn--md" 
                             id="heroSearchBtn"
-                            style="background-color: #2563eb; color: #ffffff; padding: 0 24px; font-weight: 700;"
+                            style="background-color: #2563eb; color: #ffffff; padding: 14px 32px; font-size: 16px; font-weight: 700; border-radius: var(--radius-md); box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);"
                         >
-                            Search Homes
-                        </button>
+                            🔍 Search Homes
+                        </a>
                     </div>
 
                     <div class="hero-quick-stats">
@@ -440,20 +434,6 @@
                     }).join('');
                     featuredContainer.innerHTML = html;
                 }
-            }
-
-            // Hero Search Redirect to properties.html
-            var heroInput = document.getElementById('heroQuickSearch');
-            var heroBtn = document.getElementById('heroSearchBtn');
-            function handleHeroSearch() {
-                var query = heroInput ? heroInput.value.trim() : '';
-                window.location.href = 'properties.html' + (query ? '?search=' + encodeURIComponent(query) : '');
-            }
-            if (heroBtn) heroBtn.addEventListener('click', handleHeroSearch);
-            if (heroInput) {
-                heroInput.addEventListener('keypress', function (e) {
-                    if (e.key === 'Enter') handleHeroSearch();
-                });
             }
 
             // Sync favorites badge (local + cloud updates)

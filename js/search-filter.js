@@ -779,6 +779,13 @@ window.FilterEngine = window.FilterEngine || {};
     applyFilters();
     updateHeaderBadgeCounters();
 
+    if (window.location.hash === "#filterSection") {
+      const searchInput = document.getElementById("filterSearchInput");
+      if (searchInput) {
+        setTimeout(() => searchInput.focus({ preventScroll: true }), 250);
+      }
+    }
+
     // Listen to StorageState pub/sub events to keep UI in sync
     if (window.StorageState && typeof window.StorageState.subscribe === "function") {
       window.StorageState.subscribe("favoritesChanged", (payload) => {
