@@ -165,15 +165,10 @@
         var sb = getClient();
         if (!sb) throw new Error('Supabase client is not loaded.');
 
-        var username = (payload.username || '').trim();
         var fullName = (payload.fullName || '').trim();
         var email = (payload.email || '').trim().toLowerCase();
-        var role = (payload.role || 'Homebuyer').trim();
         var password = payload.password || '';
 
-        if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
-            throw new Error('Username must be 3–24 characters using only letters, numbers, and underscores.');
-        }
         if (fullName.length < 2) {
             throw new Error('Please enter your full name (at least 2 characters).');
         }
@@ -184,23 +179,12 @@
             throw new Error('Password must be at least 6 characters long.');
         }
 
-        // Check username availability
-        var availRes = await sb.rpc('is_username_available', { p_username: username });
-        if (availRes.error) {
-            throw new Error(formatFriendlyError(availRes.error));
-        }
-        if (availRes.data === false) {
-            throw new Error('Username "@' + username + '" is already taken. Please pick another.');
-        }
-
         var signUpRes = await sb.auth.signUp({
             email: email,
             password: password,
             options: {
                 data: {
-                    username: username,
-                    full_name: fullName,
-                    role: role
+                    full_name: fullName
                 }
             }
         });
@@ -227,30 +211,18 @@
         var sb = getClient();
         if (!sb) throw new Error('Supabase client is not loaded.');
 
-        var identifier = (payload.identifier || '').trim();
+        var email = (payload.email || '').trim().toLowerCase();
         var password = payload.password || '';
 
-        if (!identifier) {
-            throw new Error('Please enter your username or email.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            throw new Error('Please enter a valid email address.');
         }
         if (!password) {
             throw new Error('Please enter your password.');
         }
 
-        var loginEmail = identifier.toLowerCase();
-        if (identifier.indexOf('@') === -1) {
-            var rpcRes = await sb.rpc('get_login_email', { p_identifier: identifier });
-            if (rpcRes.error) {
-                throw new Error(formatFriendlyError(rpcRes.error));
-            }
-            if (!rpcRes.data) {
-                throw new Error('No account found with username "@' + identifier + '".');
-            }
-            loginEmail = rpcRes.data;
-        }
-
         var res = await sb.auth.signInWithPassword({
-            email: loginEmail,
+            email: email,
             password: password
         });
 
@@ -493,7 +465,7 @@
         var payload = {
             user_id: currentUser.id,
             author_name: (reviewData.name || (currentProfile ? currentProfile.full_name : '') || 'Verified User').trim(),
-            author_username: (currentProfile && currentProfile.username) ? currentProfile.username : 'member',
+            author_username: (currentProfile && currentProfile.full_name) ? currentProfile.full_name : 'Verified Member',
             city: (reviewData.city || 'Verified Buyer').trim(),
             rating: parseInt(reviewData.rating, 10) || 5,
             feedback: (reviewData.feedback || '').trim()
@@ -609,8 +581,9 @@
         if (!slot) return;
 
         if (currentUser && currentProfile) {
-            var displayName = currentProfile.username || 'Member';
-            var initials = (currentProfile.full_name || displayName)
+            var fullName = currentProfile.full_name || (currentUser.email ? currentUser.email.split('@')[0] : 'Member');
+            var firstName = fullName.split(' ')[0];
+            var initials = fullName
                 .split(' ')
                 .map(function (w) { return w[0] || ''; })
                 .slice(0, 2)
@@ -620,7 +593,7 @@
             slot.innerHTML =
                 '<button type="button" class="nav-user-pill" id="navAccountBtn" title="Manage account & scheduled tours">' +
                     '<span class="nav-user-avatar">' + escapeHtml(initials) + '</span>' +
-                    '<span class="nav-user-handle">@' + escapeHtml(displayName) + '</span>' +
+                    '<span class="nav-user-handle">' + escapeHtml(firstName) + '</span>' +
                 '</button>';
 
             var accBtn = document.getElementById('navAccountBtn');
@@ -668,8 +641,8 @@
                     '<!-- LOG IN FORM -->' +
                     '<form id="dnLoginForm" class="dn-auth-form is-active">' +
                         '<div class="dn-auth-field">' +
-                            '<label for="dnLoginIdentifier">Username or Email *</label>' +
-                            '<input type="text" id="dnLoginIdentifier" placeholder="e.g. rahul_sharma or rahul@gmail.com" autocomplete="username" required />' +
+                            '<label for="dnLoginEmail">Email Address *</label>' +
+                            '<input type="email" id="dnLoginEmail" placeholder="e.g. you@gmail.com" autocomplete="email" required />' +
                         '</div>' +
                         '<div class="dn-auth-field">' +
                             '<label for="dnLoginPassword">Password *</label>' +
@@ -678,35 +651,19 @@
                                 '<button type="button" class="dn-toggle-pw" data-pw-target="dnLoginPassword" aria-label="Show password">👁️</button>' +
                             '</div>' +
                         '</div>' +
-                        '<button type="submit" class="btn btn--primary btn--md dn-auth-submit" id="dnLoginSubmitBtn">Log In to DreamNest</button>' +
-                        '<p class="dn-auth-switch-hint">New to DreamNest? <a href="#" id="dnSwitchToSignup">Create a free account</a></p>' +
+                        '<button type="submit" class="btn btn--primary btn--md dn-auth-submit" id="dnLoginSubmitBtn">Log In</button>' +
+                        '<p class="dn-auth-switch-hint">New to DreamNest? <a href="#" id="dnSwitchToSignup">Create an account</a></p>' +
                     '</form>' +
 
                     '<!-- CREATE ACCOUNT FORM -->' +
                     '<form id="dnSignupForm" class="dn-auth-form">' +
-                        '<div class="dn-auth-row">' +
-                            '<div class="dn-auth-field">' +
-                                '<label for="dnSignupUsername">Username *</label>' +
-                                '<input type="text" id="dnSignupUsername" placeholder="e.g. anmol_k5" pattern="[A-Za-z0-9_]{3,24}" required />' +
-                            '</div>' +
-                            '<div class="dn-auth-field">' +
-                                '<label for="dnSignupFullName">Full Name *</label>' +
-                                '<input type="text" id="dnSignupFullName" placeholder="e.g. Anmol Kumar" required />' +
-                            '</div>' +
+                        '<div class="dn-auth-field">' +
+                            '<label for="dnSignupFullName">Full Name *</label>' +
+                            '<input type="text" id="dnSignupFullName" placeholder="e.g. Anmol Kumar" autocomplete="name" required />' +
                         '</div>' +
-                        '<div class="dn-auth-row">' +
-                            '<div class="dn-auth-field">' +
-                                '<label for="dnSignupEmail">Email Address *</label>' +
-                                '<input type="email" id="dnSignupEmail" placeholder="e.g. you@gmail.com" autocomplete="email" required />' +
-                            '</div>' +
-                            '<div class="dn-auth-field">' +
-                                '<label for="dnSignupRole">I am a *</label>' +
-                                '<select id="dnSignupRole">' +
-                                    '<option value="Homebuyer">Homebuyer</option>' +
-                                    '<option value="Investor">Real Estate Investor</option>' +
-                                    '<option value="Tenant">Tenant / Renter</option>' +
-                                '</select>' +
-                            '</div>' +
+                        '<div class="dn-auth-field">' +
+                            '<label for="dnSignupEmail">Email Address *</label>' +
+                            '<input type="email" id="dnSignupEmail" placeholder="e.g. you@gmail.com" autocomplete="email" required />' +
                         '</div>' +
                         '<div class="dn-auth-row">' +
                             '<div class="dn-auth-field">' +
@@ -758,15 +715,9 @@
                             '<div class="dn-acc-stat"><strong id="dnAccStatCompare">0 / 3</strong><span>In Compare</span></div>' +
                             '<div class="dn-acc-stat"><strong id="dnAccStatTours">-</strong><span>Scheduled Tours</span></div>' +
                         '</div>' +
-                        '<div class="dn-auth-row">' +
-                            '<div class="dn-auth-field">' +
-                                '<label>Username</label>' +
-                                '<input type="text" id="dnProfileUsername" disabled />' +
-                            '</div>' +
-                            '<div class="dn-auth-field">' +
-                                '<label>Email Address</label>' +
-                                '<input type="email" id="dnProfileEmail" disabled />' +
-                            '</div>' +
+                        '<div class="dn-auth-field">' +
+                            '<label>Email Address</label>' +
+                            '<input type="email" id="dnProfileEmail" disabled />' +
                         '</div>' +
                         '<div class="dn-auth-row">' +
                             '<div class="dn-auth-field">' +
@@ -917,12 +868,13 @@
 
                 try {
                     await signIn({
-                        identifier: document.getElementById('dnLoginIdentifier').value,
+                        email: document.getElementById('dnLoginEmail').value,
                         password: document.getElementById('dnLoginPassword').value
                     });
                     loginForm.reset();
                     closeAuthModal();
-                    showToast('Welcome back, @' + (currentProfile ? currentProfile.username : 'member') + '!', 'success');
+                    var displayName = (currentProfile && currentProfile.full_name) ? currentProfile.full_name.split(' ')[0] : 'member';
+                    showToast('Welcome back, ' + displayName + '!', 'success');
                 } catch (err) {
                     setAuthAlert('dnAuthAlert', err.message, 'error');
                 } finally {
@@ -953,10 +905,8 @@
 
                 try {
                     var res = await signUp({
-                        username: document.getElementById('dnSignupUsername').value,
                         fullName: document.getElementById('dnSignupFullName').value,
                         email: document.getElementById('dnSignupEmail').value,
-                        role: document.getElementById('dnSignupRole').value,
                         password: pw
                     });
 
@@ -964,12 +914,13 @@
                     if (res.needsConfirmation) {
                         setAuthAlert(
                             'dnAuthAlert',
-                            'Account created! Check your email inbox to confirm your account before logging in (or turn off "Confirm email" in Supabase Auth settings for instant login).',
+                            'Account created! Please check your email inbox and click the confirmation link to activate your account.',
                             'success'
                         );
                     } else {
                         closeAuthModal();
-                        showToast('Account created! Welcome, @' + (currentProfile ? currentProfile.username : 'member') + '!', 'success');
+                        var displayName = (currentProfile && currentProfile.full_name) ? currentProfile.full_name.split(' ')[0] : 'member';
+                        showToast('Account created! Welcome, ' + displayName + '!', 'success');
                     }
                 } catch (err) {
                     setAuthAlert('dnAuthAlert', err.message, 'error');
@@ -994,8 +945,7 @@
         setAuthAlert('dnAccAlert', '');
 
         var p = currentProfile || buildFallbackProfile(currentUser);
-        document.getElementById('dnAccHandleBadge').textContent = '@' + (p.username || 'member');
-        document.getElementById('dnProfileUsername').value = '@' + (p.username || '');
+        document.getElementById('dnAccHandleBadge').textContent = p.email || currentUser.email || 'Verified Member';
         document.getElementById('dnProfileEmail').value = p.email || currentUser.email || '';
         document.getElementById('dnProfileFullName').value = p.full_name || '';
         document.getElementById('dnProfilePhone').value = p.phone || '';

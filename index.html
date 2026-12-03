@@ -608,7 +608,7 @@
                     .toUpperCase() || 'DM';
 
                 var pal = palette[Math.abs(initials.charCodeAt(0) || 0) % palette.length];
-                var badgeLabel = review.author_username ? ('@' + escapeReviewHtml(review.author_username)) : 'Verified Buyer';
+                var badgeLabel = review.user_id ? 'Verified Member' : 'Verified Buyer';
 
                 card.innerHTML = 
                     '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">' +

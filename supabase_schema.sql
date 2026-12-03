@@ -72,8 +72,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.get_login_email(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_login_email(TEXT) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_login_email(TEXT) FROM PUBLIC, anon, authenticated;
 
 
 -- 3. HELPER RPC: CHECK USERNAME AVAILABILITY BEFORE SIGNUP
@@ -100,8 +99,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.is_username_available(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.is_username_available(TEXT) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.is_username_available(TEXT) FROM PUBLIC, anon, authenticated;
 
 
 -- 4. AUTO-CREATE PROFILE TRIGGER ON AUTH.USERS SIGNUP
