@@ -209,18 +209,6 @@ window.MortgageCalculator = window.MortgageCalculator || {};
             resetBtn.addEventListener('click', resetCalculator);
         }
 
-        // Quick down payment pill buttons (10%, 20%, 30%, 40%)
-        var percentPills = document.querySelectorAll('[data-calc-dp]');
-        for (var i = 0; i < percentPills.length; i++) {
-            percentPills[i].addEventListener('click', function () {
-                var pct = this.getAttribute('data-calc-dp');
-                if (downPaymentSlider) {
-                    downPaymentSlider.value = pct;
-                    recalculateLoan();
-                }
-            });
-        }
-
         // Initial calculation on page load
         recalculateLoan();
     }

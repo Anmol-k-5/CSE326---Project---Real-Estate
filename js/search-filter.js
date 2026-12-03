@@ -12,13 +12,15 @@ window.FilterEngine = window.FilterEngine || {};
 (function () {
   "use strict";
 
+  const MAX_BUDGET_DEFAULT = 100000000; // ₹10.00 Cr
+
   // Reactive state store managed by Anmol
   const filterState = {
     keyword: "",
     city: "all",
     propertyType: "all",
     purpose: "all",
-    maxPrice: 50000000, // ₹5.00 Cr
+    maxPrice: MAX_BUDGET_DEFAULT,
     minBedrooms: 0,
     furnishing: "all",
     sortBy: "featured",
@@ -121,17 +123,27 @@ window.FilterEngine = window.FilterEngine || {};
     const savedFavorites = window.StorageState ? window.StorageState.getFavorites() : [];
 
     const filtered = masterDataset.filter((item) => {
-      // 1. Keyword search (title, city, neighborhood, amenities, address)
+      // 1. Keyword search (title, city, neighborhood, amenities, address, description)
       if (filterState.keyword.trim().length > 0) {
-        const query = filterState.keyword.toLowerCase().trim();
-        const inTitle = item.title.toLowerCase().includes(query);
-        const inCity = item.city.toLowerCase().includes(query);
-        const inNeighborhood = item.neighborhood.toLowerCase().includes(query);
-        const inAddress = item.address.toLowerCase().includes(query);
-        const inType = item.type.toLowerCase().includes(query);
-        const inAmenities = item.amenities.some((a) => a.toLowerCase().includes(query));
+        const rawQuery = filterState.keyword.toLowerCase().trim();
+        const stopWords = new Set(["property", "properties", "home", "homes", "house", "houses", "listing", "listings", "in", "at", "for", "near", "the", "a", "an"]);
+        const tokens = rawQuery.split(/\s+/).filter((t) => t && !stopWords.has(t));
+        const terms = tokens.length > 0 ? tokens : [rawQuery];
 
-        if (!inTitle && !inCity && !inNeighborhood && !inAddress && !inType && !inAmenities) {
+        const haystack = [
+          item.title,
+          item.city,
+          item.neighborhood,
+          item.address,
+          item.type,
+          item.description || "",
+          ...(Array.isArray(item.amenities) ? item.amenities : [])
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        const matchesAll = terms.every((term) => haystack.includes(term));
+        if (!matchesAll) {
           return false;
         }
       }
@@ -217,7 +229,7 @@ window.FilterEngine = window.FilterEngine || {};
     if (filterState.purpose !== "all") {
       chips.push({ label: `For ${filterState.purpose}`, key: "purpose" });
     }
-    if (filterState.maxPrice < 50000000) {
+    if (filterState.maxPrice < MAX_BUDGET_DEFAULT) {
       chips.push({ label: `Max: ${formatIndianCurrency(filterState.maxPrice)}`, key: "maxPrice" });
     }
     if (filterState.minBedrooms > 0) {
@@ -284,11 +296,11 @@ window.FilterEngine = window.FilterEngine || {};
         if (allRadio) allRadio.checked = true;
         break;
       case "maxPrice":
-        filterState.maxPrice = 50000000;
+        filterState.maxPrice = MAX_BUDGET_DEFAULT;
         const slider = document.getElementById("filterPriceRange");
         const priceLabel = document.getElementById("priceSliderValueDisplay");
-        if (slider) slider.value = 50000000;
-        if (priceLabel) priceLabel.textContent = "₹5.00 Cr (Max)";
+        if (slider) slider.value = MAX_BUDGET_DEFAULT;
+        if (priceLabel) priceLabel.textContent = "₹10.00 Cr (Max)";
         break;
       case "minBedrooms":
         filterState.minBedrooms = 0;
@@ -565,7 +577,7 @@ window.FilterEngine = window.FilterEngine || {};
     filterState.city = "all";
     filterState.propertyType = "all";
     filterState.purpose = "all";
-    filterState.maxPrice = 50000000;
+    filterState.maxPrice = MAX_BUDGET_DEFAULT;
     filterState.minBedrooms = 0;
     filterState.furnishing = "all";
     filterState.sortBy = "featured";
@@ -586,8 +598,8 @@ window.FilterEngine = window.FilterEngine || {};
 
     const slider = document.getElementById("filterPriceRange");
     const priceDisplay = document.getElementById("priceSliderValueDisplay");
-    if (slider) slider.value = 50000000;
-    if (priceDisplay) priceDisplay.textContent = "₹5.00 Cr (Max)";
+    if (slider) slider.value = MAX_BUDGET_DEFAULT;
+    if (priceDisplay) priceDisplay.textContent = "₹10.00 Cr (Max)";
 
     document.querySelectorAll("[data-bhk-val]").forEach((p) => {
       p.classList.toggle("is-active", p.getAttribute("data-bhk-val") === "0");
@@ -671,7 +683,7 @@ window.FilterEngine = window.FilterEngine || {};
         const val = Number(e.target.value);
         filterState.maxPrice = val;
         if (priceDisplay) {
-          priceDisplay.textContent = val >= 50000000 ? "₹5.00 Cr (Max)" : formatIndianCurrency(val);
+          priceDisplay.textContent = val >= MAX_BUDGET_DEFAULT ? "₹10.00 Cr (Max)" : formatIndianCurrency(val);
         }
         applyFilters();
       });
@@ -726,10 +738,43 @@ window.FilterEngine = window.FilterEngine || {};
   };
 
   /**
+   * Reads initial query parameters (?search=...&city=...) from URL
+   */
+  const applyUrlQueryParams = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const searchParam = params.get("search");
+      const cityParam = params.get("city");
+
+      if (searchParam && searchParam.trim().length > 0) {
+        filterState.keyword = searchParam.trim();
+        const searchInput = document.getElementById("filterSearchInput");
+        if (searchInput) searchInput.value = filterState.keyword;
+      }
+
+      if (cityParam && cityParam.trim().length > 0) {
+        const citySelect = document.getElementById("filterCity");
+        if (citySelect) {
+          const matchedOption = Array.from(citySelect.options).find(
+            (opt) => opt.value.toLowerCase() === cityParam.trim().toLowerCase()
+          );
+          if (matchedOption) {
+            filterState.city = matchedOption.value;
+            citySelect.value = matchedOption.value;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("[FilterEngine] Could not parse URL parameters:", err);
+    }
+  };
+
+  /**
    * Module bootstrap initializer
    */
   const init = () => {
     populateCityDropdown();
+    applyUrlQueryParams();
     initEventListeners();
     applyFilters();
     updateHeaderBadgeCounters();
