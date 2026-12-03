@@ -13,6 +13,10 @@ window.FilterEngine = window.FilterEngine || {};
   "use strict";
 
   const MAX_BUDGET_DEFAULT = 100000000; // ₹10.00 Cr
+  const INITIAL_VISIBLE_COUNT = 9;
+  const LOAD_MORE_STEP = 9;
+  let visibleCount = INITIAL_VISIBLE_COUNT;
+  let lastFilteredResults = [];
 
   // Reactive state store managed by Anmol
   const filterState = {
@@ -333,18 +337,29 @@ window.FilterEngine = window.FilterEngine || {};
   const renderPropertyListings = (properties) => {
     const container = document.getElementById("propertiesContainer");
     const countBadge = document.getElementById("resultsCountBadge");
+    const loadMoreWrap = document.getElementById("catalogLoadMoreWrap");
+    const loadMoreBtn = document.getElementById("loadMorePropertiesBtn");
 
     if (!container) return;
 
     const totalAvailable = window.RealEstateData ? window.RealEstateData.getAllProperties().length : 0;
+    const visibleProperties = properties.slice(0, visibleCount);
+
     if (countBadge) {
-      countBadge.textContent = `Showing ${properties.length} of ${totalAvailable} verified properties`;
+      if (properties.length === 0) {
+        countBadge.textContent = `Showing 0 of ${totalAvailable} verified properties`;
+      } else if (properties.length === totalAvailable) {
+        countBadge.textContent = `Showing ${visibleProperties.length} of ${totalAvailable} verified properties`;
+      } else {
+        countBadge.textContent = `Showing ${visibleProperties.length} of ${properties.length} matching properties (${totalAvailable} total)`;
+      }
     }
 
     renderActiveFilterChips();
 
     // Empty state fallback
     if (properties.length === 0) {
+      if (loadMoreWrap) loadMoreWrap.style.display = "none";
       container.innerHTML = `
         <div class="empty-state">
           <div class="empty-state__icon">🏠</div>
@@ -361,7 +376,7 @@ window.FilterEngine = window.FilterEngine || {};
     const savedFavIds = window.StorageState ? window.StorageState.getFavorites() : [];
     const compareIds = window.StorageState ? window.StorageState.getCompareList() : [];
 
-    const cardsHtml = properties
+    const cardsHtml = visibleProperties
       .map((prop) => {
         const isSaved = savedFavIds.includes(prop.id);
         const isInCompare = compareIds.includes(prop.id);
@@ -459,6 +474,20 @@ window.FilterEngine = window.FilterEngine || {};
 
     container.innerHTML = cardsHtml;
     attachCardActionHandlers();
+
+    if (loadMoreWrap && loadMoreBtn) {
+      if (properties.length <= INITIAL_VISIBLE_COUNT) {
+        loadMoreWrap.style.display = "none";
+      } else {
+        loadMoreWrap.style.display = "flex";
+        if (visibleCount >= properties.length) {
+          loadMoreBtn.textContent = `Show Fewer (Top ${INITIAL_VISIBLE_COUNT})`;
+        } else {
+          const nextBatch = Math.min(LOAD_MORE_STEP, properties.length - visibleCount);
+          loadMoreBtn.textContent = `Load ${nextBatch} More Properties (${visibleProperties.length} of ${properties.length} shown)`;
+        }
+      }
+    }
   };
 
   /**
@@ -562,10 +591,14 @@ window.FilterEngine = window.FilterEngine || {};
 
   /**
    * Re-evaluates criteria and updates UI
+   * @param {boolean} [resetPagination=true]
    */
-  const applyFilters = () => {
-    const results = executeFilterPipeline();
-    renderPropertyListings(results);
+  const applyFilters = (resetPagination = true) => {
+    if (resetPagination) {
+      visibleCount = INITIAL_VISIBLE_COUNT;
+    }
+    lastFilteredResults = executeFilterPipeline();
+    renderPropertyListings(lastFilteredResults);
     updateHeaderBadgeCounters();
   };
 
@@ -735,6 +768,24 @@ window.FilterEngine = window.FilterEngine || {};
     if (resetBtn) {
       resetBtn.addEventListener("click", resetAllFilters);
     }
+
+    // 11. Load More Properties button
+    const loadMoreBtn = document.getElementById("loadMorePropertiesBtn");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", () => {
+        if (visibleCount >= lastFilteredResults.length) {
+          visibleCount = INITIAL_VISIBLE_COUNT;
+          renderPropertyListings(lastFilteredResults);
+          const container = document.getElementById("propertiesContainer");
+          if (container) {
+            container.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } else {
+          visibleCount = Math.min(lastFilteredResults.length, visibleCount + LOAD_MORE_STEP);
+          renderPropertyListings(lastFilteredResults);
+        }
+      });
+    }
   };
 
   /**
@@ -791,13 +842,13 @@ window.FilterEngine = window.FilterEngine || {};
       window.StorageState.subscribe("favoritesChanged", (payload) => {
         updateHeaderBadgeCounters();
         if (filterState.favoritesOnly || (payload && payload.fromCloud)) {
-          applyFilters();
+          applyFilters(false);
         }
       });
       window.StorageState.subscribe("compareChanged", (payload) => {
         updateHeaderBadgeCounters();
         if (payload && payload.fromCloud) {
-          applyFilters();
+          applyFilters(false);
         }
       });
     }
