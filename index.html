@@ -125,13 +125,19 @@
                     <p class="section-subtitle">Pre-audited, exclusive architectural homes offering premier amenities and immediate possession.</p>
                 </div>
                 <a href="properties.html" class="btn btn--outline btn--sm" style="font-weight: 700;">
-                    Explore All 12 Listings →
+                    Explore All 64 Listings →
                 </a>
             </div>
 
             <!-- Spotlight Cards Grid (Populated via JS) -->
             <div class="properties-grid" id="featuredSpotlightContainer">
                 <!-- Dynamically rendered by Anmol's data layer -->
+            </div>
+
+            <div id="featuredLoadMoreWrap" style="display: none; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap;">
+                <button type="button" class="btn btn--outline btn--md" id="loadMoreFeaturedBtn" style="font-weight: 700; padding: 12px 28px;">
+                    Load More Featured
+                </button>
             </div>
         </section>
 
@@ -399,12 +405,20 @@
         document.addEventListener('DOMContentLoaded', function () {
             // Mobile nav toggle is centralized in js/modal-contact.js
 
-            // Render Featured Spotlight Properties on Home
+            // Render Featured Spotlight Properties on Home with Load More pagination
             if (window.RealEstateData) {
                 var featuredContainer = document.getElementById('featuredSpotlightContainer');
-                var featuredProps = window.RealEstateData.getFeaturedProperties().slice(0, 3);
-                if (featuredContainer && featuredProps.length > 0) {
-                    var html = featuredProps.map(function (prop) {
+                var loadMoreWrap = document.getElementById('featuredLoadMoreWrap');
+                var loadMoreBtn = document.getElementById('loadMoreFeaturedBtn');
+                var allFeaturedProps = window.RealEstateData.getFeaturedProperties();
+                var INITIAL_FEATURED = 3;
+                var STEP_FEATURED = 6;
+                var visibleFeaturedCount = INITIAL_FEATURED;
+
+                function renderFeaturedSpotlight() {
+                    if (!featuredContainer || allFeaturedProps.length === 0) return;
+                    var slice = allFeaturedProps.slice(0, visibleFeaturedCount);
+                    var html = slice.map(function (prop) {
                         return '<article class="property-card" data-id="' + prop.id + '">' +
                             '<div class="property-card__media">' +
                                 '<img src="' + prop.mainImage + '" alt="' + prop.title + '" class="property-card__img" />' +
@@ -433,7 +447,38 @@
                         '</article>';
                     }).join('');
                     featuredContainer.innerHTML = html;
+
+                    if (loadMoreWrap && loadMoreBtn) {
+                        if (allFeaturedProps.length <= INITIAL_FEATURED) {
+                            loadMoreWrap.style.display = 'none';
+                        } else {
+                            loadMoreWrap.style.display = 'flex';
+                            if (visibleFeaturedCount >= allFeaturedProps.length) {
+                                loadMoreBtn.textContent = 'Show Fewer (Top ' + INITIAL_FEATURED + ')';
+                            } else {
+                                var nextBatch = Math.min(STEP_FEATURED, allFeaturedProps.length - visibleFeaturedCount);
+                                loadMoreBtn.textContent = 'Load ' + nextBatch + ' More Featured (' + visibleFeaturedCount + ' of ' + allFeaturedProps.length + ' shown)';
+                            }
+                        }
+                    }
                 }
+
+                if (loadMoreBtn) {
+                    loadMoreBtn.addEventListener('click', function () {
+                        if (visibleFeaturedCount >= allFeaturedProps.length) {
+                            visibleFeaturedCount = INITIAL_FEATURED;
+                            renderFeaturedSpotlight();
+                            if (featuredContainer) {
+                                featuredContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        } else {
+                            visibleFeaturedCount = Math.min(allFeaturedProps.length, visibleFeaturedCount + STEP_FEATURED);
+                            renderFeaturedSpotlight();
+                        }
+                    });
+                }
+
+                renderFeaturedSpotlight();
             }
 
             // Sync favorites badge (local + cloud updates)
