@@ -1,6 +1,11 @@
 # Personal / Interview documents
 Placement_Interview_Notes.pdf
 
+# Secrets & build artifacts
+.env
+.netlify/
+_site/
+
 # OS and Editor temp files
 .DS_Store
 Thumbs.db

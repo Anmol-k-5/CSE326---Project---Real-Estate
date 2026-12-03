@@ -1,0 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "_site"
+  command = "rm -rf _site && mkdir -p _site && cp -r index.html properties.html property-detail.html calculator.html saved.html contact.html css js _site/"
