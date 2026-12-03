@@ -357,7 +357,7 @@
                                         '<div class="detail-price-val">' + prop.formattedPrice + '</div>' +
                                         '<div class="detail-price-per-sqft">Rate: ' + pricePerSqFt + '</div>' +
                                     '</div>' +
-                                    '<button type="button" class="property-card__fav-btn ' + (isSaved ? 'is-active' : '') + '" id="detailFavBtn" title="Bookmark Property" style="position: static; width: 44px; height: 44px;">' +
+                                    '<button type="button" class="property-card__fav-btn ' + (isSaved ? 'is-active' : '') + '" id="detailFavBtn" title="' + (isSaved ? 'Saved Property (Click to remove)' : 'Save Property') + '" style="position: static; width: 44px; height: 44px;">' +
                                         '<svg viewBox="0 0 24 24" class="heart-icon"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
                                     '</button>' +
                                 '</div>' +
@@ -461,10 +461,12 @@
                     var updated = window.StorageState.toggleFavorite(prop.id);
                     if (updated.isSaved) {
                         favBtn.classList.add('is-active');
-                        if (window.UIUtils) window.UIUtils.showToast('Added ' + prop.title + ' to Wishlist!', 'success');
+                        favBtn.title = 'Saved Property (Click to remove)';
+                        if (window.UIUtils) window.UIUtils.showToast('Saved ' + prop.title + ' to Wishlist!', 'success');
                     } else {
                         favBtn.classList.remove('is-active');
-                        if (window.UIUtils) window.UIUtils.showToast('Removed from Wishlist.', 'info');
+                        favBtn.title = 'Save Property';
+                        if (window.UIUtils) window.UIUtils.showToast('Removed from Saved.', 'info');
                     }
                     updateFavBadge();
                 });
@@ -497,7 +499,11 @@
             if (window.StorageState && typeof window.StorageState.subscribe === 'function') {
                 window.StorageState.subscribe('favoritesChanged', function () {
                     updateFavBadge();
-                    if (favBtn) favBtn.classList.toggle('is-active', window.StorageState.isFavorite(prop.id));
+                    if (favBtn) {
+                        var nowSaved = window.StorageState.isFavorite(prop.id);
+                        favBtn.classList.toggle('is-active', nowSaved);
+                        favBtn.title = nowSaved ? 'Saved Property (Click to remove)' : 'Save Property';
+                    }
                 });
                 window.StorageState.subscribe('compareChanged', function () {
                     if (compBtn) {
