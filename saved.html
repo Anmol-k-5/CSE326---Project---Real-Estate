@@ -197,6 +197,8 @@
     <script src="js/properties-data.js"></script>
     <script src="js/storage-state.js"></script>
     <script src="js/modal-contact.js"></script>
+    <script src="js/supabase.min.js"></script>
+    <script src="js/supabase-backend.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -476,9 +478,19 @@
                 });
             }
 
-            // Initial Renders
+            // Initial Renders & Cloud Sync Subscriptions
             renderFavorites();
             renderCompareMatrix();
+
+            if (window.StorageState && typeof window.StorageState.subscribe === 'function') {
+                window.StorageState.subscribe('favoritesChanged', function (payload) {
+                    if (payload && payload.fromCloud) renderFavorites();
+                    updateHeaderBadge();
+                });
+                window.StorageState.subscribe('compareChanged', function (payload) {
+                    if (payload && payload.fromCloud) renderCompareMatrix();
+                });
+            }
         });
     </script>
 </body>

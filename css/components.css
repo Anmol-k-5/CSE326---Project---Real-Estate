@@ -1172,3 +1172,527 @@
 .bank-rates-table tr:hover td {
     background-color: #f8fafc;
 }
+
+/* --------------------------------------------------------------------------
+   10. SUPABASE AUTHENTICATION, ACCOUNT MODAL & NAVBAR BUTTONS
+   -------------------------------------------------------------------------- */
+.nav-auth-slot {
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-signin-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    white-space: nowrap;
+}
+
+.nav-signin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
+}
+
+.nav-user-pill {
+    height: 38px;
+    padding: 0 12px 0 5px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface, #ffffff);
+    color: var(--text-primary, #0f172a);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-user-pill:hover {
+    border-color: #2563eb;
+    background-color: var(--bg-surface-alt, #f8fafc);
+}
+
+.nav-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.03em;
+}
+
+.dn-auth-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.dn-auth-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.dn-auth-dialog {
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    transform: translateY(12px) scale(0.98);
+    transition: transform 0.22s ease;
+}
+
+.dn-account-dialog {
+    max-width: 560px;
+}
+
+.dn-auth-overlay.is-open .dn-auth-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.dn-auth-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.dn-auth-brand {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2563eb;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.dn-auth-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 4px 0 0 0;
+}
+
+.dn-auth-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: transparent;
+    color: #64748b;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.dn-auth-close:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.dn-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background-color: #f1f5f9;
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.dn-auth-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.dn-auth-tab.is-active {
+    background-color: #ffffff;
+    color: #1e3a8a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.dn-auth-alert {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    margin-bottom: 16px;
+}
+
+.dn-auth-alert--error {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.dn-auth-alert--success {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.dn-auth-form {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dn-auth-form.is-active {
+    display: flex;
+}
+
+.dn-auth-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.dn-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dn-auth-field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.dn-auth-field input,
+.dn-auth-field select {
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.dn-auth-field input:focus,
+.dn-auth-field select:focus {
+    border-color: #2563eb;
+}
+
+.dn-auth-field input:disabled {
+    background-color: #f8fafc;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.dn-password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.dn-password-wrap input {
+    padding-right: 40px;
+}
+
+.dn-toggle-pw {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    opacity: 0.7;
+    padding: 4px;
+}
+
+.dn-toggle-pw:hover {
+    opacity: 1;
+}
+
+.dn-auth-submit {
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px;
+    font-weight: 700;
+}
+
+.dn-auth-switch-hint {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin: 4px 0 0 0;
+}
+
+.dn-auth-switch-hint a {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.dn-acc-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.dn-acc-stat {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.dn-acc-stat strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.dn-acc-stat span {
+    font-size: 11.5px;
+    color: #64748b;
+}
+
+.dn-acc-actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.dn-acc-actions-row .btn {
+    flex: 1;
+}
+
+.dn-signout-btn {
+    border-color: #fca5a5 !important;
+    color: #dc2626 !important;
+}
+
+.dn-signout-btn:hover {
+    background-color: #fef2f2 !important;
+}
+
+.dn-bookings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.dn-booking-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dn-booking-item__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.dn-booking-item__top strong {
+    font-size: 14.5px;
+    color: #0f172a;
+}
+
+.dn-booking-item__meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.dn-booking-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+.dn-booking-status.is-confirmed {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.dn-booking-status.is-cancelled {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.dn-cancel-booking-btn {
+    align-self: flex-start;
+    font-size: 12px;
+    padding: 5px 12px;
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+}
+
+.dn-bookings-empty {
+    text-align: center;
+    padding: 24px 12px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.dn-review-auth-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 16px 20px;
+}
+
+.dn-review-auth-banner strong {
+    display: block;
+    color: #1e3a8a;
+    font-size: 15px;
+    margin-bottom: 3px;
+}
+
+.dn-review-auth-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+/* Dark Mode support for Auth & Account UI */
+[data-theme="dark"] .nav-user-pill {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .dn-auth-dialog {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .dn-auth-title,
+[data-theme="dark"] .dn-booking-item__top strong {
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .dn-auth-close {
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .dn-auth-close:hover {
+    background-color: #334155;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .dn-auth-tabs {
+    background-color: #0f172a;
+}
+
+[data-theme="dark"] .dn-auth-tab {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .dn-auth-tab.is-active {
+    background-color: #1e293b;
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .dn-auth-field label {
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .dn-auth-field input,
+[data-theme="dark"] .dn-auth-field select {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .dn-auth-field input:disabled {
+    background-color: #0b1120;
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .dn-acc-stat,
+[data-theme="dark"] .dn-booking-item {
+    background-color: #0f172a;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .dn-acc-stat strong {
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .dn-booking-item__meta {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .dn-review-auth-banner {
+    background-color: rgba(30, 58, 138, 0.25);
+    border-color: #1e40af;
+}
+
+[data-theme="dark"] .dn-review-auth-banner strong {
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .dn-review-auth-banner p {
+    color: #cbd5e1;
+}

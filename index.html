@@ -279,6 +279,14 @@
                     <button type="button" id="closeReviewFormBtn" style="background: none; border: none; font-size: 22px; color: #64748b; cursor: pointer;" aria-label="Close review form">✕</button>
                 </div>
 
+                <div id="reviewAuthPrompt" class="dn-review-auth-banner" style="display: none;">
+                    <div>
+                        <strong>Sign in required to publish verified reviews</strong>
+                        <p>Log in or create a free DreamNest account to post your review to our community feed.</p>
+                    </div>
+                    <button type="button" class="btn btn--primary btn--sm" id="reviewSignInTriggerBtn">Log In / Create Account</button>
+                </div>
+
                 <form id="submitReviewForm" class="booking-form">
                     <div style="margin-bottom: 8px;">
                         <label style="font-size: 13px; font-weight: 600; color: #334155; display: block; margin-bottom: 6px;">Your Overall Rating *</label>
@@ -423,6 +431,8 @@
     <script src="js/properties-data.js"></script>
     <script src="js/storage-state.js"></script>
     <script src="js/modal-contact.js"></script>
+    <script src="js/supabase.min.js"></script>
+    <script src="js/supabase-backend.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -479,14 +489,20 @@
                 });
             }
 
-            // Sync favorites badge
-            if (window.StorageState) {
-                var favBadge = document.getElementById('favoritesCountBadge');
-                if (favBadge) {
-                    var count = window.StorageState.getFavorites().length;
-                    favBadge.textContent = count;
-                    favBadge.style.display = count > 0 ? 'inline-block' : 'none';
+            // Sync favorites badge (local + cloud updates)
+            function syncHomeFavBadge() {
+                if (window.StorageState) {
+                    var favBadge = document.getElementById('favoritesCountBadge');
+                    if (favBadge) {
+                        var count = window.StorageState.getFavorites().length;
+                        favBadge.textContent = count;
+                        favBadge.style.display = count > 0 ? 'inline-block' : 'none';
+                    }
                 }
+            }
+            syncHomeFavBadge();
+            if (window.StorageState && typeof window.StorageState.subscribe === 'function') {
+                window.StorageState.subscribe('favoritesChanged', syncHomeFavBadge);
             }
 
             // -----------------------------------------------------------------
@@ -566,43 +582,54 @@
                 { bg: '#ffedd5', color: '#9a3412' }
             ];
 
+            function escapeReviewHtml(str) {
+                var div = document.createElement('div');
+                div.appendChild(document.createTextNode(String(str == null ? '' : str)));
+                return div.innerHTML;
+            }
+
             function createReviewElement(review) {
                 var card = document.createElement('div');
                 card.className = 'review-card';
+                if (review.id) card.setAttribute('data-cloud-review-id', review.id);
                 card.style.cssText = 'background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm); position: relative;';
                 
+                var ratingVal = Math.min(5, Math.max(1, parseInt(review.rating || 5, 10)));
                 var starsStr = '';
-                for (var i = 0; i < (review.rating || 5); i++) starsStr += '★';
-                for (var j = (review.rating || 5); j < 5; j++) starsStr += '☆';
+                for (var i = 0; i < ratingVal; i++) starsStr += '★';
+                for (var j = ratingVal; j < 5; j++) starsStr += '☆';
 
-                var initials = (review.name || 'User')
+                var authorName = review.author_name || review.name || 'DreamNest Member';
+                var initials = authorName
                     .split(' ')
-                    .map(function (n) { return n[0]; })
+                    .map(function (n) { return n[0] || ''; })
                     .slice(0, 2)
                     .join('')
-                    .toUpperCase();
+                    .toUpperCase() || 'DM';
 
                 var pal = palette[Math.abs(initials.charCodeAt(0) || 0) % palette.length];
+                var badgeLabel = review.author_username ? ('@' + escapeReviewHtml(review.author_username)) : 'Verified Buyer';
 
                 card.innerHTML = 
                     '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">' +
                         '<div style="color: #f59e0b; font-size: 16px;">' + starsStr + '</div>' +
-                        '<span class="badge badge--featured" style="font-size: 11px; padding: 2px 8px;">Verified Buyer</span>' +
+                        '<span class="badge badge--featured" style="font-size: 11px; padding: 2px 8px;">' + badgeLabel + '</span>' +
                     '</div>' +
                     '<p style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 18px;">"' +
-                        review.feedback +
+                        escapeReviewHtml(review.feedback) +
                     '"</p>' +
                     '<div style="display: flex; gap: 12px; align-items: center;">' +
-                        '<div style="width: 40px; height: 40px; background-color: ' + pal.bg + '; color: ' + pal.color + '; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">' + initials + '</div>' +
+                        '<div style="width: 40px; height: 40px; background-color: ' + pal.bg + '; color: ' + pal.color + '; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">' + escapeReviewHtml(initials) + '</div>' +
                         '<div>' +
-                            '<strong style="font-size: 14px; color: #0f172a; display: block;">' + review.name + '</strong>' +
-                            '<span style="font-size: 12px; color: #64748b;">' + review.city + '</span>' +
+                            '<strong style="font-size: 14px; color: #0f172a; display: block;">' + escapeReviewHtml(authorName) + '</strong>' +
+                            '<span style="font-size: 12px; color: #64748b;">' + escapeReviewHtml(review.city || 'Verified Buyer') + '</span>' +
                         '</div>' +
                     '</div>';
                 return card;
             }
 
-            function loadStoredReviews() {
+            async function loadAllReviews() {
+                // 1. Load legacy localStorage reviews if any
                 try {
                     var stored = localStorage.getItem('dreamnest_user_reviews');
                     if (stored && reviewsGrid) {
@@ -614,15 +641,65 @@
                         }
                     }
                 } catch (e) {
-                    console.warn('Failed to load reviews:', e);
+                    console.warn('Failed to load local reviews:', e);
+                }
+
+                // 2. Load real community reviews from Supabase PostgreSQL
+                if (window.SupabaseBackend && typeof window.SupabaseBackend.getReviews === 'function' && reviewsGrid) {
+                    var cloudReviews = await window.SupabaseBackend.getReviews();
+                    if (Array.isArray(cloudReviews) && cloudReviews.length > 0) {
+                        // Insert in reverse so newest appears first at the top
+                        for (var i = cloudReviews.length - 1; i >= 0; i--) {
+                            var rev = cloudReviews[i];
+                            if (!reviewsGrid.querySelector('[data-cloud-review-id="' + rev.id + '"]')) {
+                                reviewsGrid.insertBefore(createReviewElement(rev), reviewsGrid.firstChild);
+                            }
+                        }
+                    }
                 }
             }
-            loadStoredReviews();
+            loadAllReviews();
 
-            // Submit Review Handler
+            // Sync Review Form Auth State
+            var reviewAuthPrompt = document.getElementById('reviewAuthPrompt');
+            var reviewSignInBtn = document.getElementById('reviewSignInTriggerBtn');
+            if (reviewSignInBtn) {
+                reviewSignInBtn.addEventListener('click', function () {
+                    if (window.SupabaseBackend) window.SupabaseBackend.openAuthModal('login');
+                });
+            }
+
+            function syncReviewAuthUI(user, profile) {
+                var isLoggedIn = Boolean(user);
+                if (reviewAuthPrompt) {
+                    reviewAuthPrompt.style.display = isLoggedIn ? 'none' : 'flex';
+                }
+                if (reviewForm) {
+                    reviewForm.style.display = isLoggedIn ? 'block' : 'none';
+                }
+                if (isLoggedIn && profile) {
+                    var nameInput = document.getElementById('reviewAuthorName');
+                    if (nameInput && !nameInput.value.trim()) {
+                        nameInput.value = profile.full_name || profile.username || '';
+                    }
+                }
+            }
+
+            if (window.SupabaseBackend && typeof window.SupabaseBackend.onAuthChange === 'function') {
+                window.SupabaseBackend.onAuthChange(syncReviewAuthUI);
+            }
+
+            // Submit Review Handler (Authenticated Supabase DB write)
             if (reviewForm) {
-                reviewForm.addEventListener('submit', function (e) {
+                reviewForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
+
+                    if (!window.SupabaseBackend || !window.SupabaseBackend.isAuthenticated()) {
+                        if (window.UIUtils) window.UIUtils.showToast('Please log in to publish a review.', 'warning');
+                        if (window.SupabaseBackend) window.SupabaseBackend.openAuthModal('login');
+                        return;
+                    }
+
                     var nameInput = document.getElementById('reviewAuthorName');
                     var cityInput = document.getElementById('reviewAuthorCity');
                     var feedbackInput = document.getElementById('reviewFeedbackText');
@@ -641,39 +718,45 @@
                         return;
                     }
 
-                    var newReview = {
-                        name: name,
-                        city: city || 'Verified Buyer',
-                        feedback: feedback,
-                        rating: rating,
-                        date: new Date().toISOString()
-                    };
+                    var submitBtn = reviewForm.querySelector('button[type="submit"]');
+                    var origBtnText = submitBtn ? submitBtn.textContent : 'Publish My Review';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Publishing...';
+                    }
 
-                    // Persist to LocalStorage
                     try {
-                        var stored = localStorage.getItem('dreamnest_user_reviews');
-                        var list = stored ? JSON.parse(stored) : [];
-                        list.unshift(newReview);
-                        localStorage.setItem('dreamnest_user_reviews', JSON.stringify(list));
+                        var savedReview = await window.SupabaseBackend.submitReview({
+                            name: name,
+                            city: city || 'Verified Buyer',
+                            feedback: feedback,
+                            rating: rating
+                        });
+
+                        if (reviewsGrid && savedReview) {
+                            reviewsGrid.insertBefore(createReviewElement(savedReview), reviewsGrid.firstChild);
+                        }
+
+                        // Reset & Close form
+                        reviewForm.reset();
+                        if (ratingInput) ratingInput.value = 5;
+                        if (starPicker) {
+                            starPicker.querySelectorAll('.star-rating-item').forEach(function (s) { s.style.color = '#f59e0b'; });
+                        }
+                        toggleReviewBox(false);
+
+                        if (window.UIUtils && typeof window.UIUtils.showToast === 'function') {
+                            window.UIUtils.showToast('Thank you ' + name + '! Your review is now live.', 'success');
+                        }
                     } catch (err) {
-                        console.error('Storage error:', err);
-                    }
-
-                    // Prepend card to grid
-                    if (reviewsGrid) {
-                        reviewsGrid.insertBefore(createReviewElement(newReview), reviewsGrid.firstChild);
-                    }
-
-                    // Reset & Close form
-                    reviewForm.reset();
-                    if (ratingInput) ratingInput.value = 5;
-                    if (starPicker) {
-                        starPicker.querySelectorAll('.star-rating-item').forEach(function (s) { s.style.color = '#f59e0b'; });
-                    }
-                    toggleReviewBox(false);
-
-                    if (window.UIUtils && typeof window.UIUtils.showToast === 'function') {
-                        window.UIUtils.showToast('Thank you ' + name + '! Your review has been published.', 'success');
+                        if (window.UIUtils && typeof window.UIUtils.showToast === 'function') {
+                            window.UIUtils.showToast(err.message || 'Could not save review.', 'error');
+                        }
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = origBtnText;
+                        }
                     }
                 });
             }

@@ -736,14 +736,17 @@ window.FilterEngine = window.FilterEngine || {};
 
     // Listen to StorageState pub/sub events to keep UI in sync
     if (window.StorageState && typeof window.StorageState.subscribe === "function") {
-      window.StorageState.subscribe("favoritesChanged", () => {
+      window.StorageState.subscribe("favoritesChanged", (payload) => {
         updateHeaderBadgeCounters();
-        if (filterState.favoritesOnly) {
+        if (filterState.favoritesOnly || (payload && payload.fromCloud)) {
           applyFilters();
         }
       });
-      window.StorageState.subscribe("compareChanged", () => {
+      window.StorageState.subscribe("compareChanged", (payload) => {
         updateHeaderBadgeCounters();
+        if (payload && payload.fromCloud) {
+          applyFilters();
+        }
       });
     }
   };

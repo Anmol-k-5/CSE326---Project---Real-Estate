@@ -153,6 +153,8 @@
     <script src="js/properties-data.js"></script>
     <script src="js/storage-state.js"></script>
     <script src="js/modal-contact.js"></script>
+    <script src="js/supabase.min.js"></script>
+    <script src="js/supabase-backend.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -492,6 +494,21 @@
                 });
             }
 
+            if (window.StorageState && typeof window.StorageState.subscribe === 'function') {
+                window.StorageState.subscribe('favoritesChanged', function () {
+                    updateFavBadge();
+                    if (favBtn) favBtn.classList.toggle('is-active', window.StorageState.isFavorite(prop.id));
+                });
+                window.StorageState.subscribe('compareChanged', function () {
+                    if (compBtn) {
+                        var active = window.StorageState.isInCompare(prop.id);
+                        compBtn.textContent = active ? '✓ In Comparison Queue' : '+ Add to Comparison Queue';
+                        compBtn.classList.toggle('btn--primary', active);
+                        compBtn.classList.toggle('btn--outline', !active);
+                    }
+                });
+            }
+
             // Set default date for visit booking (tomorrow)
             var dateInput = document.getElementById('detailDate');
             if (dateInput) {
@@ -504,7 +521,20 @@
             // Attach Site Visit Form Submission
             var visitForm = document.getElementById('detailTourBookingForm');
             if (visitForm) {
-                visitForm.addEventListener('submit', function (e) {
+                if (window.SupabaseBackend && typeof window.SupabaseBackend.onAuthChange === 'function') {
+                    window.SupabaseBackend.onAuthChange(function (user, profile) {
+                        if (user && profile) {
+                            var dn = document.getElementById('detailName');
+                            var de = document.getElementById('detailEmail');
+                            var dp = document.getElementById('detailPhone');
+                            if (dn && !dn.value.trim() && profile.full_name) dn.value = profile.full_name;
+                            if (de && !de.value.trim() && (profile.email || user.email)) de.value = profile.email || user.email;
+                            if (dp && !dp.value.trim() && profile.phone) dp.value = profile.phone;
+                        }
+                    });
+                }
+
+                visitForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     var name = document.getElementById('detailName').value.trim();
                     var email = document.getElementById('detailEmail').value.trim();
@@ -522,18 +552,44 @@
                         return;
                     }
                     var phoneClean = phone.replace(/\D/g, '');
-                    if (phoneClean.length !== 10) {
-                        if (window.UIUtils) window.UIUtils.showToast('Mobile number must be exactly 10 digits', 'error');
+                    if (!/^[6-9]\d{9}$/.test(phoneClean)) {
+                        if (window.UIUtils) window.UIUtils.showToast('Mobile number must be a valid 10-digit Indian number', 'error');
                         return;
                     }
 
-                    var bookingRef = 'DN-' + Math.floor(100000 + Math.random() * 900000);
+                    var submitBtn = visitForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Confirming...';
+                    }
+
+                    var bookingRef = '#DN-' + Math.floor(100000 + Math.random() * 900000);
+                    if (window.SupabaseBackend && typeof window.SupabaseBackend.submitBooking === 'function') {
+                        await window.SupabaseBackend.submitBooking({
+                            bookingRef: bookingRef,
+                            propertyId: prop.id,
+                            propertyTitle: prop.title,
+                            visitorName: name,
+                            visitorEmail: email,
+                            visitorPhone: phoneClean,
+                            visitDate: date,
+                            timeSlot: 'Morning (10:00 AM - 1:00 PM)',
+                            notes: 'Booked from property detail page'
+                        });
+                    }
+
+                    var esc = function (v) {
+                        var d = document.createElement('div');
+                        d.appendChild(document.createTextNode(String(v || '')));
+                        return d.innerHTML;
+                    };
+
                     visitForm.innerHTML = 
                         '<div class="booking-success-box">' +
                             '<div class="booking-success-box__icon">🎉</div>' +
                             '<h3>Site Visit Scheduled!</h3>' +
-                            '<p>Thank you <strong>' + name + '</strong>. Our relationship manager <strong>Pooja Nair</strong> will coordinate your private walkthrough for <strong>' + date + '</strong>.</p>' +
-                            '<div class="booking-success-box__ref">Booking ID: ' + bookingRef + '</div>' +
+                            '<p>Thank you <strong>' + esc(name) + '</strong>. Our relationship manager <strong>Pooja Nair</strong> will coordinate your private walkthrough for <strong>' + esc(date) + '</strong>.</p>' +
+                            '<div class="booking-success-box__ref">Booking ID: ' + esc(bookingRef) + '</div>' +
                         '</div>';
                     if (window.UIUtils) window.UIUtils.showToast('Site visit confirmed! ID: ' + bookingRef, 'success');
                 });

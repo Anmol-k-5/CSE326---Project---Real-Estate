@@ -65,12 +65,25 @@ window.StorageState = window.StorageState || {};
     }
   };
 
+  const syncHeaderFavBadgeDOM = () => {
+    if (typeof document === "undefined") return;
+    const badge = document.getElementById("favoritesCountBadge");
+    if (badge) {
+      const count = getFavorites().length;
+      badge.textContent = count;
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+  };
+
   /**
    * Broadcasts state change events to subscribed UI controllers
    * @param {string} eventName 
    * @param {*} payload 
    */
   const emit = (eventName, payload) => {
+    if (eventName === "favoritesChanged") {
+      syncHeaderFavBadgeDOM();
+    }
     if (listeners[eventName] && Array.isArray(listeners[eventName])) {
       listeners[eventName].forEach((callback) => {
         try {
@@ -126,7 +139,23 @@ window.StorageState = window.StorageState || {};
     safeSetItem(KEYS.FAVORITES, favs);
     emit("favoritesChanged", { id, isSaved, favorites: [...favs] });
 
+    if (window.SupabaseBackend && typeof window.SupabaseBackend.syncFavoriteChange === "function") {
+      window.SupabaseBackend.syncFavoriteChange(id, isSaved);
+    }
+
     return { isSaved, count: favs.length };
+  };
+
+  /**
+   * Replaces local favorites array directly from Supabase cloud state without re-triggering cloud sync
+   * @param {number[]} ids
+   */
+  const replaceFavoritesFromCloud = (ids) => {
+    const clean = Array.isArray(ids)
+      ? Array.from(new Set(ids.map((x) => parseInt(x, 10)).filter((x) => !isNaN(x))))
+      : [];
+    safeSetItem(KEYS.FAVORITES, clean);
+    emit("favoritesChanged", { id: null, isSaved: false, favorites: [...clean], fromCloud: true });
   };
 
   /**
@@ -147,6 +176,9 @@ window.StorageState = window.StorageState || {};
   const clearFavorites = () => {
     safeSetItem(KEYS.FAVORITES, []);
     emit("favoritesChanged", { id: null, isSaved: false, favorites: [] });
+    if (window.SupabaseBackend && typeof window.SupabaseBackend.syncClearList === "function") {
+      window.SupabaseBackend.syncClearList("favorite");
+    }
   };
 
   // =========================================================================
@@ -243,6 +275,10 @@ window.StorageState = window.StorageState || {};
     safeSetItem(KEYS.COMPARE, list);
     emit("compareChanged", { compareList: [...list] });
 
+    if (window.SupabaseBackend && typeof window.SupabaseBackend.syncCompareChange === "function") {
+      window.SupabaseBackend.syncCompareChange(id, true);
+    }
+
     return { success: true, compareList: list };
   };
 
@@ -256,6 +292,9 @@ window.StorageState = window.StorageState || {};
     const list = getCompareList().filter((item) => item !== id);
     safeSetItem(KEYS.COMPARE, list);
     emit("compareChanged", { compareList: [...list] });
+    if (window.SupabaseBackend && typeof window.SupabaseBackend.syncCompareChange === "function") {
+      window.SupabaseBackend.syncCompareChange(id, false);
+    }
     return list;
   };
 
@@ -265,6 +304,21 @@ window.StorageState = window.StorageState || {};
   const clearCompare = () => {
     safeSetItem(KEYS.COMPARE, []);
     emit("compareChanged", { compareList: [] });
+    if (window.SupabaseBackend && typeof window.SupabaseBackend.syncClearList === "function") {
+      window.SupabaseBackend.syncClearList("compare");
+    }
+  };
+
+  /**
+   * Replaces local compare queue directly from Supabase cloud state without re-triggering cloud sync
+   * @param {number[]} ids
+   */
+  const replaceCompareFromCloud = (ids) => {
+    const clean = Array.isArray(ids)
+      ? Array.from(new Set(ids.map((x) => parseInt(x, 10)).filter((x) => !isNaN(x)))).slice(0, MAX_COMPARE_ITEMS)
+      : [];
+    safeSetItem(KEYS.COMPARE, clean);
+    emit("compareChanged", { compareList: [...clean], fromCloud: true });
   };
 
   /**
@@ -330,6 +384,7 @@ window.StorageState = window.StorageState || {};
     toggleFavorite,
     getFavoriteProperties,
     clearFavorites,
+    replaceFavoritesFromCloud,
 
     // Recently Viewed API
     getRecentlyViewed,
@@ -342,6 +397,7 @@ window.StorageState = window.StorageState || {};
     addToCompare,
     removeFromCompare,
     clearCompare,
+    replaceCompareFromCloud,
     getCompareProperties,
 
     // Theme API

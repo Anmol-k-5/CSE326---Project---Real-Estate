@@ -224,8 +224,22 @@ window.UIUtils = window.UIUtils || {};
 
         if (!form) return;
 
+        // Pre-fill authenticated user details if available
+        if (window.SupabaseBackend && typeof window.SupabaseBackend.onAuthChange === 'function') {
+            window.SupabaseBackend.onAuthChange(function (user, profile) {
+                if (user && profile) {
+                    var nIn = document.getElementById('tourNameInput');
+                    var eIn = document.getElementById('tourEmailInput');
+                    var pIn = document.getElementById('tourPhoneInput');
+                    if (nIn && !nIn.value.trim() && profile.full_name) nIn.value = profile.full_name;
+                    if (eIn && !eIn.value.trim() && (profile.email || user.email)) eIn.value = profile.email || user.email;
+                    if (pIn && !pIn.value.trim() && profile.phone) pIn.value = profile.phone;
+                }
+            });
+        }
+
         // Step 2: Handle form submission with full regex validation
-        form.addEventListener('submit', function (event) {
+        form.addEventListener('submit', async function (event) {
             event.preventDefault();
 
             var nameInput = document.getElementById('tourNameInput');
@@ -276,20 +290,49 @@ window.UIUtils = window.UIUtils || {};
                 return;
             }
 
-            // Step 3: Success state - Simulate booking confirmation
-            var bookedDate = dateInput ? dateInput.value : 'Upcoming date';
+            // Step 3: Persist booking to Supabase & show confirmation
+            var bookedDate = dateInput ? dateInput.value : '';
             var bookedTime = timeSlotInput ? timeSlotInput.value : 'Morning slot';
+            var bookingRef = '#DN-' + Math.floor(100000 + Math.random() * 900000);
+
+            var propSelect = document.getElementById('tourPropertySelect');
+            var hiddenPropId = document.getElementById('tourFormPropertyId');
+            var modalPropTitleEl = document.getElementById('tourBookingPropTitle');
+            var propIdVal = propSelect ? propSelect.value : (hiddenPropId ? hiddenPropId.value : null);
+            var propTitleVal = propSelect
+                ? propSelect.options[propSelect.selectedIndex].text
+                : (modalPropTitleEl ? modalPropTitleEl.textContent.replace(/^Property:\s*/i, '') : 'Selected DreamNest Listing');
+
+            var submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Confirming...';
+            }
+
+            if (window.SupabaseBackend && typeof window.SupabaseBackend.submitBooking === 'function') {
+                await window.SupabaseBackend.submitBooking({
+                    bookingRef: bookingRef,
+                    propertyId: propIdVal,
+                    propertyTitle: propTitleVal,
+                    visitorName: nameInput.value.trim(),
+                    visitorEmail: emailInput.value.trim(),
+                    visitorPhone: cleanPhone,
+                    visitDate: bookedDate,
+                    timeSlot: bookedTime,
+                    notes: notesInput ? notesInput.value.trim() : ''
+                });
+            }
 
             // Show confirmation UI inside the form
             form.innerHTML = '<div class="booking-success-box">' +
                              '<div class="booking-success-box__icon">🎉</div>' +
                              '<h3>Site Visit Scheduled Successfully!</h3>' +
-                             '<p>Thank you <strong>' + escapeHtml(nameInput.value.trim()) + '</strong>. Our verified property relationship manager will contact you at <strong>' + escapeHtml(phoneInput.value.trim()) + '</strong> to confirm your arrival on <strong>' + bookedDate + ' (' + bookedTime + ')</strong>.</p>' +
-                             '<p class="booking-success-box__ref">Booking Reference: #DN-' + Math.floor(100000 + Math.random() * 900000) + '</p>' +
+                             '<p>Thank you <strong>' + escapeHtml(nameInput.value.trim()) + '</strong>. Our verified property relationship manager will contact you at <strong>' + escapeHtml(phoneInput.value.trim()) + '</strong> to confirm your arrival on <strong>' + escapeHtml(bookedDate) + ' (' + escapeHtml(bookedTime) + ')</strong>.</p>' +
+                             '<p class="booking-success-box__ref">Booking Reference: ' + escapeHtml(bookingRef) + '</p>' +
                              '<button type="button" class="btn btn--outline btn--sm" id="bookAnotherVisitBtn">Book Another Visit</button>' +
                              '</div>';
 
-            showToast('Site visit confirmed! Our agent will call you shortly.', 'success');
+            showToast('Site visit confirmed! Reference: ' + bookingRef, 'success');
 
             var anotherBtn = document.getElementById('bookAnotherVisitBtn');
             if (anotherBtn) {

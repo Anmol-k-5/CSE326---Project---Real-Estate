@@ -98,6 +98,29 @@
         display: none;
     }
 
+    .nav-signin-text,
+    .nav-user-handle {
+        display: none;
+    }
+
+    .nav-signin-btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .nav-user-pill {
+        padding: 0;
+        width: 38px;
+        height: 38px;
+        justify-content: center;
+    }
+
+    .dn-auth-row {
+        grid-template-columns: 1fr;
+    }
+
     .counter-badge {
         position: absolute;
         top: -4px;
