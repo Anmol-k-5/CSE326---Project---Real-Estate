@@ -1,7 +1,7 @@
 -- ============================================================================
 -- DREAMNEST REAL ESTATE PLATFORM: SUPABASE BACKEND SCHEMA
+-- Project ID: okeuvmndnmrtxmpolpvf
 -- Project URL: https://okeuvmndnmrtxmpolpvf.supabase.co
--- Run this entire script once in your Supabase Dashboard -> SQL Editor
 -- ============================================================================
 
 -- 1. PROFILES TABLE (Stores username, full name, role, phone linked to auth.users)
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     full_name TEXT NOT NULL DEFAULT '',
     email TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'Homebuyer',
-    phone TEXT DEFAULT '',
+    phone TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -25,27 +25,30 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
 CREATE POLICY "Users can view their own profile"
     ON public.profiles FOR SELECT
-    USING (auth.uid() = id);
+    TO authenticated
+    USING ((SELECT auth.uid()) = id);
 
 DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
     ON public.profiles FOR INSERT
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = id);
 
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
     ON public.profiles FOR UPDATE
-    USING (auth.uid() = id)
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    USING ((SELECT auth.uid()) = id)
+    WITH CHECK ((SELECT auth.uid()) = id);
 
 
 -- 2. HELPER RPC: RESOLVE EMAIL FROM USERNAME FOR LOGIN
--- Allows users to log in with Username + Password securely without exposing profiles publicly
+-- Allows users to log in with Username + Password without exposing profiles publicly
 CREATE OR REPLACE FUNCTION public.get_login_email(p_identifier TEXT)
 RETURNS TEXT
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
     v_clean TEXT;
@@ -56,14 +59,13 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    -- If already looks like an email, verify or return as-is
     IF POSITION('@' IN v_clean) > 0 THEN
         RETURN v_clean;
     END IF;
 
-    SELECT email INTO v_email
-    FROM public.profiles
-    WHERE LOWER(username) = v_clean
+    SELECT p.email INTO v_email
+    FROM public.profiles AS p
+    WHERE LOWER(p.username) = v_clean
     LIMIT 1;
 
     RETURN v_email;
@@ -79,7 +81,7 @@ CREATE OR REPLACE FUNCTION public.is_username_available(p_username TEXT)
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
     v_clean TEXT;
@@ -91,7 +93,7 @@ BEGIN
     END IF;
 
     SELECT EXISTS(
-        SELECT 1 FROM public.profiles WHERE LOWER(username) = v_clean
+        SELECT 1 FROM public.profiles AS p WHERE LOWER(p.username) = v_clean
     ) INTO v_exists;
 
     RETURN NOT v_exists;
@@ -107,7 +109,7 @@ CREATE OR REPLACE FUNCTION public.handle_new_dreamnest_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
     v_username TEXT;
@@ -142,6 +144,8 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.handle_new_dreamnest_user() FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS on_auth_dreamnest_user_created ON auth.users;
 CREATE TRIGGER on_auth_dreamnest_user_created
     AFTER INSERT ON auth.users
@@ -158,22 +162,28 @@ CREATE TABLE IF NOT EXISTS public.saved_properties (
     UNIQUE (user_id, property_id, list_type)
 );
 
+CREATE INDEX IF NOT EXISTS saved_properties_user_id_idx
+    ON public.saved_properties (user_id);
+
 ALTER TABLE public.saved_properties ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can read their own saved properties" ON public.saved_properties;
 CREATE POLICY "Users can read their own saved properties"
     ON public.saved_properties FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can insert their own saved properties" ON public.saved_properties;
 CREATE POLICY "Users can insert their own saved properties"
     ON public.saved_properties FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can delete their own saved properties" ON public.saved_properties;
 CREATE POLICY "Users can delete their own saved properties"
     ON public.saved_properties FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((SELECT auth.uid()) = user_id);
 
 
 -- 6. CUSTOMER REVIEWS TABLE (Publicly readable, authenticated users can post & manage their own)
@@ -188,24 +198,31 @@ CREATE TABLE IF NOT EXISTS public.reviews (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS reviews_user_id_idx
+    ON public.reviews (user_id);
+
+CREATE INDEX IF NOT EXISTS reviews_created_at_idx
+    ON public.reviews (created_at DESC);
+
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Reviews are viewable by everyone" ON public.reviews;
 CREATE POLICY "Reviews are viewable by everyone"
     ON public.reviews FOR SELECT
+    TO anon, authenticated
     USING (true);
 
 DROP POLICY IF EXISTS "Authenticated users can publish reviews" ON public.reviews;
 CREATE POLICY "Authenticated users can publish reviews"
     ON public.reviews FOR INSERT
     TO authenticated
-    WITH CHECK (auth.uid() = user_id);
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can delete their own reviews" ON public.reviews;
 CREATE POLICY "Users can delete their own reviews"
     ON public.reviews FOR DELETE
     TO authenticated
-    USING (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id);
 
 
 -- 7. TOUR BOOKINGS TABLE (Site visits booked from contact, modal, or property detail pages)
@@ -219,27 +236,49 @@ CREATE TABLE IF NOT EXISTS public.tour_bookings (
     visitor_email TEXT NOT NULL,
     visitor_phone TEXT NOT NULL,
     visit_date DATE NOT NULL,
-    time_slot TEXT DEFAULT 'Morning (10:00 AM - 1:00 PM)',
-    notes TEXT DEFAULT '',
+    time_slot TEXT NOT NULL DEFAULT 'Morning (10:00 AM - 1:00 PM)',
+    notes TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'Confirmed',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS tour_bookings_user_id_idx
+    ON public.tour_bookings (user_id);
+
 ALTER TABLE public.tour_bookings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can submit a tour booking" ON public.tour_bookings;
-CREATE POLICY "Anyone can submit a tour booking"
+DROP POLICY IF EXISTS "Guests can submit tour bookings" ON public.tour_bookings;
+CREATE POLICY "Guests can submit tour bookings"
     ON public.tour_bookings FOR INSERT
-    WITH CHECK (user_id IS NULL OR auth.uid() = user_id);
+    TO anon
+    WITH CHECK (user_id IS NULL);
+
+DROP POLICY IF EXISTS "Authenticated users can submit tour bookings" ON public.tour_bookings;
+CREATE POLICY "Authenticated users can submit tour bookings"
+    ON public.tour_bookings FOR INSERT
+    TO authenticated
+    WITH CHECK ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can view their own tour bookings" ON public.tour_bookings;
 CREATE POLICY "Users can view their own tour bookings"
     ON public.tour_bookings FOR SELECT
     TO authenticated
-    USING (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can update their own tour bookings" ON public.tour_bookings;
 CREATE POLICY "Users can update their own tour bookings"
     ON public.tour_bookings FOR UPDATE
     TO authenticated
-    USING (auth.uid() = user_id);
+    USING ((SELECT auth.uid()) = user_id)
+    WITH CHECK ((SELECT auth.uid()) = user_id);
+
+
+-- 8. DATA API GRANTS (Ensure PostgREST roles can access exposed tables subject to RLS)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.saved_properties TO authenticated;
+GRANT SELECT ON public.reviews TO anon, authenticated;
+GRANT INSERT, DELETE ON public.reviews TO authenticated;
+GRANT INSERT ON public.tour_bookings TO anon;
+GRANT SELECT, INSERT, UPDATE ON public.tour_bookings TO authenticated;
