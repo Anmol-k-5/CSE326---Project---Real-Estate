@@ -79,9 +79,8 @@
                     <div style="display: flex; justify-content: center; margin-top: 8px;">
                         <a 
                             href="properties.html#filterSection" 
-                            class="btn btn--primary btn--md" 
+                            class="btn hero-cta-btn" 
                             id="heroSearchBtn"
-                            style="background-color: #2563eb; color: #ffffff; padding: 14px 32px; font-size: 16px; font-weight: 700; border-radius: var(--radius-md); box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);"
                         >
                             🔍 Search Homes
                         </a>
@@ -139,7 +138,7 @@
         <!-- ==================================================================
              SECTION 3: EXPLORE BY METROPOLITAN REGION
              ================================================================== -->
-        <section style="background-color: #ffffff; padding: 60px 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); margin-bottom: 60px;">
+        <section class="geographies-section">
             <div class="site-container">
                 <div class="section-header">
                     <span class="section-tag">Prime Geographies</span>
@@ -292,44 +291,44 @@
             <!-- Customer Reviews Grid -->
             <div id="customerReviewsGrid" class="reviews-grid-container">
                 <!-- Initial Verified Reviews -->
-                <div class="review-card" style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm);">
+                <div class="review-card">
                     <div style="color: #f59e0b; font-size: 16px; margin-bottom: 12px;">★★★★★</div>
-                    <p style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+                    <p class="review-card__text">
                         "The carpet area verification gave us total peace of mind. We booked a 3 BHK at Skyline Heights Worli, and the loan was sanctioned in 4 days through their banking partner!"
                     </p>
                     <div style="display: flex; gap: 12px; align-items: center;">
                         <div style="width: 40px; height: 40px; background-color: #e0e7ff; color: #3730a3; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">RS</div>
                         <div>
-                            <strong style="font-size: 14px; color: #0f172a; display: block;">Rajiv Singhania</strong>
-                            <span style="font-size: 12px; color: #64748b;">Worli, Mumbai</span>
+                            <strong class="review-card__author">Rajiv Singhania</strong>
+                            <span class="review-card__city">Worli, Mumbai</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="review-card" style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm);">
+                <div class="review-card">
                     <div style="color: #f59e0b; font-size: 16px; margin-bottom: 12px;">★★★★★</div>
-                    <p style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+                    <p class="review-card__text">
                         "The interactive mortgage calculator and stamp duty estimator helped us budget accurately before scheduling our site visit to Whitefield. Zero broker harassment."
                     </p>
                     <div style="display: flex; gap: 12px; align-items: center;">
                         <div style="width: 40px; height: 40px; background-color: #dcfce7; color: #166534; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">PN</div>
                         <div>
-                            <strong style="font-size: 14px; color: #0f172a; display: block;">Priya Nair</strong>
-                            <span style="font-size: 12px; color: #64748b;">Whitefield, Bengaluru</span>
+                            <strong class="review-card__author">Priya Nair</strong>
+                            <span class="review-card__city">Whitefield, Bengaluru</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="review-card" style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm);">
+                <div class="review-card">
                     <div style="color: #f59e0b; font-size: 16px; margin-bottom: 12px;">★★★★★</div>
-                    <p style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 18px;">
+                    <p class="review-card__text">
                         "Saved 3 properties to my wishlist, compared their specs side-by-side on the website, and locked in our Assagao villa without any middleman commission. 10/10 platform!"
                     </p>
                     <div style="display: flex; gap: 12px; align-items: center;">
                         <div style="width: 40px; height: 40px; background-color: #fef3c7; color: #92400e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">AK</div>
                         <div>
-                            <strong style="font-size: 14px; color: #0f172a; display: block;">Aman Kapoor</strong>
-                            <span style="font-size: 12px; color: #64748b;">North Goa</span>
+                            <strong class="review-card__author">Aman Kapoor</strong>
+                            <span class="review-card__city">North Goa</span>
                         </div>
                     </div>
                 </div>
@@ -658,7 +657,6 @@
                 var card = document.createElement('div');
                 card.className = 'review-card';
                 if (review.id) card.setAttribute('data-cloud-review-id', review.id);
-                card.style.cssText = 'background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px; box-shadow: var(--shadow-sm); position: relative;';
                 
                 var ratingVal = Math.min(5, Math.max(1, parseInt(review.rating || 5, 10)));
                 var starsStr = '';
@@ -681,14 +679,14 @@
                         '<div style="color: #f59e0b; font-size: 16px;">' + starsStr + '</div>' +
                         '<span class="badge badge--featured" style="font-size: 11px; padding: 2px 8px;">' + badgeLabel + '</span>' +
                     '</div>' +
-                    '<p style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 18px;">"' +
+                    '<p class="review-card__text">"' +
                         escapeReviewHtml(review.feedback) +
                     '"</p>' +
                     '<div style="display: flex; gap: 12px; align-items: center;">' +
                         '<div style="width: 40px; height: 40px; background-color: ' + pal.bg + '; color: ' + pal.color + '; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">' + escapeReviewHtml(initials) + '</div>' +
                         '<div>' +
-                            '<strong style="font-size: 14px; color: #0f172a; display: block;">' + escapeReviewHtml(authorName) + '</strong>' +
-                            '<span style="font-size: 12px; color: #64748b;">' + escapeReviewHtml(review.city || 'Verified Buyer') + '</span>' +
+                            '<strong class="review-card__author">' + escapeReviewHtml(authorName) + '</strong>' +
+                            '<span class="review-card__city">' + escapeReviewHtml(review.city || 'Verified Buyer') + '</span>' +
                         '</div>' +
                     '</div>';
                 return card;

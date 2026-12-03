@@ -280,10 +280,14 @@ button, input, select, textarea {
    -------------------------------------------------------------------------- */
 .hero-section {
     position: relative;
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e40af 100%);
+    background:
+        radial-gradient(ellipse at 18% 20%, rgba(125, 211, 252, 0.28) 0%, transparent 52%),
+        radial-gradient(ellipse at 85% 80%, rgba(251, 191, 36, 0.16) 0%, transparent 48%),
+        linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0284c7 100%);
     color: #ffffff;
     padding: 70px 0 60px 0;
     overflow: hidden;
+    transition: background 0.35s ease, border-color 0.35s ease;
 }
 
 .hero-section::before {
@@ -293,7 +297,7 @@ button, input, select, textarea {
     left: 0;
     right: 0;
     bottom: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
     background-size: 24px 24px;
     pointer-events: none;
 }
@@ -310,14 +314,14 @@ button, input, select, textarea {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     backdrop-filter: blur(8px);
     padding: 6px 14px;
     border-radius: var(--radius-full);
     font-size: 13px;
     font-weight: 600;
-    color: #bfdbfe;
+    color: #e0f2fe;
     margin-bottom: 20px;
 }
 
@@ -330,14 +334,69 @@ button, input, select, textarea {
 }
 
 .hero-title span {
-    color: #fbbf24;
+    color: #fde047;
 }
 
 .hero-subtitle {
     font-size: 17px;
-    color: #cbd5e1;
+    color: #e0f2fe;
     line-height: 1.6;
     margin-bottom: 32px;
+}
+
+.hero-cta-btn {
+    background-color: #ffffff;
+    color: #1e3a8a;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+}
+
+.hero-cta-btn:hover {
+    background-color: #f8fafc;
+    color: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.28);
+}
+
+.geographies-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+    padding: 60px 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 60px;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.review-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.review-card__text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.review-card__author {
+    font-size: 14px;
+    color: var(--text-primary);
+    display: block;
+}
+
+.review-card__city {
+    font-size: 12px;
+    color: var(--text-muted);
 }
 
 .hero-quick-stats {
@@ -1520,6 +1579,54 @@ button, input, select, textarea {
     color: #ffffff;
 }
 
+[data-theme="dark"] .hero-section {
+    background:
+        radial-gradient(ellipse at 20% 25%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        radial-gradient(ellipse at 82% 75%, rgba(245, 158, 11, 0.12) 0%, transparent 48%),
+        linear-gradient(135deg, #030712 0%, #0b1120 55%, #172033 100%);
+    border-bottom: 1px solid #1e293b;
+}
+
+[data-theme="dark"] .hero-section::before {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+}
+
+[data-theme="dark"] .hero-pill-badge {
+    background-color: rgba(15, 23, 42, 0.72);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
+
+[data-theme="dark"] .hero-title span {
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .hero-subtitle {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .hero-quick-stats {
+    border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] .hero-cta-btn {
+    background-color: #f59e0b;
+    color: #0f172a;
+    border-color: #fbbf24;
+    box-shadow: 0 10px 25px rgba(245, 158, 11, 0.28);
+}
+
+[data-theme="dark"] .hero-cta-btn:hover {
+    background-color: #fbbf24;
+    color: #0f172a;
+    box-shadow: 0 14px 28px rgba(245, 158, 11, 0.36);
+}
+
+[data-theme="dark"] .geographies-section {
+    background: linear-gradient(180deg, #0f172a 0%, #131c31 100%);
+    border-color: #1e293b;
+}
+
 [data-theme="dark"] .section-title {
     color: #f8fafc;
 }
@@ -1530,7 +1637,8 @@ button, input, select, textarea {
 
 [data-theme="dark"] .city-card {
     background-color: #1e293b;
-    border-color: #334155;
+    border: 1px solid #334155;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
 }
 
 [data-theme="dark"] .city-card__name {
@@ -1538,16 +1646,23 @@ button, input, select, textarea {
 }
 
 [data-theme="dark"] .review-card {
-    background-color: #1e293b;
+    background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
     border-color: #334155;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-[data-theme="dark"] .review-card p {
+[data-theme="dark"] .review-card p,
+[data-theme="dark"] .review-card__text {
     color: #cbd5e1;
 }
 
-[data-theme="dark"] .review-author h4 {
+[data-theme="dark"] .review-author h4,
+[data-theme="dark"] .review-card__author {
     color: #f8fafc;
+}
+
+[data-theme="dark"] .review-card__city {
+    color: #94a3b8;
 }
 
 [data-theme="dark"] .feature-card {
@@ -1570,6 +1685,10 @@ button, input, select, textarea {
 
 [data-theme="dark"] #newReviewCard h3 {
     color: #f8fafc !important;
+}
+
+[data-theme="dark"] #newReviewCard label {
+    color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] #reviewFeedbackText {
