@@ -1858,3 +1858,154 @@
 [data-theme="dark"] .dn-review-auth-banner p {
     color: #cbd5e1;
 }
+
+/* --------------------------------------------------------------------------
+   11. ABOUT & TEAM SECTION (HOME PAGE BOTTOM)
+   -------------------------------------------------------------------------- */
+.dn-about-section {
+    background-color: #ffffff;
+    border-top: 1px solid var(--border-color);
+    padding: 64px 0;
+    scroll-margin-top: 84px;
+}
+
+.dn-team-card {
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dn-team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.dn-team-card__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dn-team-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.dn-team-avatar--blue { background-color: #dbeafe; color: #1e40af; }
+.dn-team-avatar--green { background-color: #dcfce7; color: #166534; }
+.dn-team-avatar--amber { background-color: #fef3c7; color: #92400e; }
+
+.dn-team-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.dn-team-handle {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dn-team-handle--blue { color: #2563eb; }
+.dn-team-handle--green { color: #059669; }
+.dn-team-handle--amber { color: #d97706; }
+
+.dn-team-role {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 0;
+}
+
+.dn-team-desc {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+    flex: 1;
+}
+
+.dn-team-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.dn-team-files code {
+    font-size: 11.5px;
+    background-color: #e2e8f0;
+    color: #1e293b;
+    padding: 3px 8px;
+    border-radius: 5px;
+}
+
+.dn-stack-strip {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.dn-stack-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 6px 14px;
+    border-radius: 999px;
+}
+
+[data-theme="dark"] .dn-about-section {
+    background-color: #0b1120;
+    border-top-color: #1e293b;
+}
+
+[data-theme="dark"] .dn-team-card {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .dn-team-name {
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .dn-team-role {
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .dn-team-desc {
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .dn-team-files {
+    border-top-color: #334155;
+}
+
+[data-theme="dark"] .dn-team-files code {
+    background-color: #0f172a;
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .dn-stack-pill {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
