@@ -79,11 +79,11 @@
             <div class="contact-layout-grid">
                 
                 <!-- Left: Booking Inquiry Form -->
-                <div style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-md);">
+                <div class="contact-card contact-card--lg">
                     <div style="margin-bottom: 24px;">
                         <span class="section-tag">Direct Scheduling</span>
-                        <h2 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Book a Physical Site Tour</h2>
-                        <p style="font-size: 14px; color: #64748b; margin: 0;">Fill out the details below. Our field manager will confirm arrival and coordinate access.</p>
+                        <h2 class="contact-card__title contact-card__title--lg">Book a Physical Site Tour</h2>
+                        <p class="contact-card__subtitle">Fill out the details below. Our field manager will confirm arrival and coordinate access.</p>
                     </div>
 
                     <form class="booking-form" id="tourBookingForm">
@@ -151,67 +151,67 @@
                 <div style="display: flex; flex-direction: column; gap: 24px;">
                     
                     <!-- Direct Contact Card -->
-                    <div style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
-                        <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">Direct Contact Channels</h3>
+                    <div class="contact-card">
+                        <h3 class="contact-card__title">Direct Contact Channels</h3>
                         
                         <div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px;">
                             <div style="display: flex; gap: 12px; align-items: center;">
                                 <span style="font-size: 20px;">📞</span>
                                 <div>
-                                    <strong style="display: block; color: #0f172a;">Customer Support Helpline</strong>
-                                    <a href="tel:+919876543210" style="color: #2563eb;">+91 98765 43210</a>
+                                    <strong class="contact-channel-label">Customer Support Helpline</strong>
+                                    <a href="tel:+919876543210" class="contact-channel-link">+91 98765 43210</a>
                                 </div>
                             </div>
 
                             <div style="display: flex; gap: 12px; align-items: center;">
                                 <span style="font-size: 20px;">✉️</span>
                                 <div>
-                                    <strong style="display: block; color: #0f172a;">Official Inquiries Email</strong>
-                                    <a href="mailto:info@dreamnestrealty.example" style="color: #2563eb;">info@dreamnestrealty.example</a>
+                                    <strong class="contact-channel-label">Official Inquiries Email</strong>
+                                    <a href="mailto:info@dreamnestrealty.example" class="contact-channel-link">info@dreamnestrealty.example</a>
                                 </div>
                             </div>
 
                             <div style="display: flex; gap: 12px; align-items: center;">
                                 <span style="font-size: 20px;">📍</span>
                                 <div>
-                                    <strong style="display: block; color: #0f172a;">Central Corporate Headquarters</strong>
-                                    <span style="color: #64748b;">2nd Floor, Brigade Plaza, MG Road, Bengaluru - 560001</span>
+                                    <strong class="contact-channel-label">Central Corporate Headquarters</strong>
+                                    <span class="contact-channel-text">2nd Floor, Brigade Plaza, MG Road, Bengaluru - 560001</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Office Hours Schedule Table -->
-                    <div style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
-                        <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">Visiting & Operations Hours</h3>
+                    <div class="contact-card">
+                        <h3 class="contact-card__title">Visiting & Operations Hours</h3>
                         
-                        <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+                        <table class="hours-table">
                             <thead>
-                                <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                                    <th style="padding: 8px 10px; color: #475569;">Day</th>
-                                    <th style="padding: 8px 10px; color: #475569;">Walkthrough Hours</th>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Walkthrough Hours</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr style="border-bottom: 1px solid #f1f5f9;">
-                                    <td style="padding: 8px 10px; font-weight: 600;">Monday – Friday</td>
-                                    <td style="padding: 8px 10px; color: #059669;">9:00 AM – 7:30 PM</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid #f1f5f9;">
-                                    <td style="padding: 8px 10px; font-weight: 600;">Saturday</td>
-                                    <td style="padding: 8px 10px; color: #059669;">10:00 AM – 6:00 PM</td>
+                                <tr>
+                                    <td class="hours-table__day">Monday – Friday</td>
+                                    <td class="hours-table__status--open">9:00 AM – 7:30 PM</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: 8px 10px; font-weight: 600;">Sunday</td>
-                                    <td style="padding: 8px 10px; color: #2563eb;">By Prior Appointment Only</td>
+                                    <td class="hours-table__day">Saturday</td>
+                                    <td class="hours-table__status--open">10:00 AM – 6:00 PM</td>
+                                </tr>
+                                <tr>
+                                    <td class="hours-table__day">Sunday</td>
+                                    <td class="hours-table__status--appt">By Prior Appointment Only</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
                     <!-- Frequently Asked Questions Accordion -->
-                    <div style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
-                        <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">Frequently Asked Questions</h3>
+                    <div class="contact-card">
+                        <h3 class="contact-card__title">Frequently Asked Questions</h3>
                         
                         <div class="faq-accordion">
                             <div class="faq-accordion__item is-open">

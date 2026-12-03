@@ -1778,3 +1778,118 @@ button, input, select, textarea {
     box-sizing: border-box;
 }
 
+.contact-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.contact-card--lg {
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+}
+
+.contact-card__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+}
+
+.contact-card__title--lg {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.contact-card__subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.contact-channel-label {
+    display: block;
+    color: var(--text-primary);
+}
+
+.contact-channel-link {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.contact-channel-text {
+    color: var(--text-muted);
+}
+
+.hours-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.hours-table thead tr {
+    background-color: var(--bg-surface-alt);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.hours-table th {
+    padding: 8px 10px;
+    color: var(--text-secondary);
+}
+
+.hours-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.hours-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.hours-table td {
+    padding: 8px 10px;
+    color: var(--text-primary);
+}
+
+.hours-table__day {
+    font-weight: 600;
+}
+
+.hours-table__status--open {
+    color: #059669;
+    font-weight: 600;
+}
+
+.hours-table__status--appt {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+[data-theme="dark"] .contact-card {
+    background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+    border-color: #334155;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .contact-channel-link,
+[data-theme="dark"] .hours-table__status--appt {
+    color: #60a5fa;
+}
+
+[data-theme="dark"] .hours-table thead tr {
+    background-color: #0f172a;
+    border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .hours-table tbody tr {
+    border-bottom-color: #273549;
+}
+
+[data-theme="dark"] .hours-table__status--open {
+    color: #34d399;
+}
+
