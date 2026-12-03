@@ -476,16 +476,11 @@ window.FilterEngine = window.FilterEngine || {};
     attachCardActionHandlers();
 
     if (loadMoreWrap && loadMoreBtn) {
-      if (properties.length <= INITIAL_VISIBLE_COUNT) {
+      if (properties.length <= INITIAL_VISIBLE_COUNT || visibleCount >= properties.length) {
         loadMoreWrap.style.display = "none";
       } else {
         loadMoreWrap.style.display = "flex";
-        if (visibleCount >= properties.length) {
-          loadMoreBtn.textContent = `Show Fewer (Top ${INITIAL_VISIBLE_COUNT})`;
-        } else {
-          const nextBatch = Math.min(LOAD_MORE_STEP, properties.length - visibleCount);
-          loadMoreBtn.textContent = `Load ${nextBatch} More Properties (${visibleProperties.length} of ${properties.length} shown)`;
-        }
+        loadMoreBtn.textContent = "Load More";
       }
     }
   };

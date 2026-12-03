@@ -136,7 +136,7 @@
 
             <div id="featuredLoadMoreWrap" style="display: none; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap;">
                 <button type="button" class="btn btn--outline btn--md" id="loadMoreFeaturedBtn" style="font-weight: 700; padding: 12px 28px;">
-                    Load More Featured
+                    Load More
                 </button>
             </div>
         </section>
@@ -449,16 +449,11 @@
                     featuredContainer.innerHTML = html;
 
                     if (loadMoreWrap && loadMoreBtn) {
-                        if (allFeaturedProps.length <= INITIAL_FEATURED) {
+                        if (allFeaturedProps.length <= INITIAL_FEATURED || visibleFeaturedCount >= allFeaturedProps.length) {
                             loadMoreWrap.style.display = 'none';
                         } else {
                             loadMoreWrap.style.display = 'flex';
-                            if (visibleFeaturedCount >= allFeaturedProps.length) {
-                                loadMoreBtn.textContent = 'Show Fewer (Top ' + INITIAL_FEATURED + ')';
-                            } else {
-                                var nextBatch = Math.min(STEP_FEATURED, allFeaturedProps.length - visibleFeaturedCount);
-                                loadMoreBtn.textContent = 'Load ' + nextBatch + ' More Featured (' + visibleFeaturedCount + ' of ' + allFeaturedProps.length + ' shown)';
-                            }
+                            loadMoreBtn.textContent = 'Load More';
                         }
                     }
                 }
