@@ -448,10 +448,6 @@ window.StorageState = window.StorageState || {};
         }
         saveTheme(nextTheme);
         updateToggleIcon();
-
-        if (window.UIUtils && typeof window.UIUtils.showToast === "function") {
-          window.UIUtils.showToast(`Switched to ${nextTheme === "dark" ? "Dark" : "Light"} Mode`, "info");
-        }
       });
     }
   }
