@@ -78,21 +78,6 @@
 
         <!-- Main Financial Hub Section -->
         <section class="site-container" style="margin: 40px auto 60px auto;">
-            
-            <!-- Tool Switcher Tabs -->
-            <div style="display: flex; justify-content: center;">
-                <div class="calc-nav-tabs">
-                    <button type="button" class="calc-nav-tab is-active" data-calc-target="tabEmi">
-                        🏠 Home Loan EMI
-                    </button>
-                    <button type="button" class="calc-nav-tab" data-calc-target="tabStampDuty">
-                        📜 State Stamp Duty
-                    </button>
-                    <button type="button" class="calc-nav-tab" data-calc-target="tabRentalYield">
-                        📈 Rental Yield & ROI
-                    </button>
-                </div>
-            </div>
 
             <!-- Pre-fill Property Notice Bar -->
             <div id="calcPropertyNotice" style="display: none; background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 12px 20px; margin-bottom: 24px; text-align: center; font-size: 14px; color: #1e40af; font-weight: 600;">
@@ -101,7 +86,7 @@
             <!-- ==============================================================
                  PANEL 1: HOME LOAN EMI CALCULATOR
                  ============================================================== -->
-            <div class="calc-panel-view is-active" id="tabEmi">
+            <div class="calc-panel-view is-active" id="tabEmi" style="margin-bottom: 36px;">
                 <div class="calculator-card">
                     <div class="calculator-header">
                         <span class="calculator-tag">Interactive Loan Planner</span>
@@ -234,7 +219,7 @@
             <!-- ==============================================================
                  PANEL 2: STAMP DUTY & REGISTRATION CHARGES ESTIMATOR
                  ============================================================== -->
-            <div class="calc-panel-view" id="tabStampDuty">
+            <div class="calc-panel-view is-active" id="tabStampDuty" style="margin-bottom: 36px;">
                 <div class="calculator-card">
                     <div class="calculator-header">
                         <span class="calculator-tag">Government Statutory Charges</span>
@@ -310,7 +295,7 @@
             <!-- ==============================================================
                  PANEL 3: RENTAL YIELD & ROI PAYBACK CALCULATOR
                  ============================================================== -->
-            <div class="calc-panel-view" id="tabRentalYield">
+            <div class="calc-panel-view is-active" id="tabRentalYield">
                 <div class="calculator-card">
                     <div class="calculator-header">
                         <span class="calculator-tag">Investor ROI Analysis</span>
@@ -454,46 +439,6 @@
                             </tr>
                         </tbody>
                     </table>
-                </div>
-            </div>
-
-            <!-- ==============================================================
-                 FINANCIAL FAQ ACCORDION
-                 ============================================================== -->
-            <div style="margin-top: 56px;">
-                <div class="section-header" style="margin-bottom: 24px;">
-                    <span class="section-tag">Homeowner Guidance</span>
-                    <h2 class="section-title">Frequently Asked Financial Questions</h2>
-                    <p class="section-subtitle">Common queries regarding home loans, tax incentives, and registration rules in India.</p>
-                </div>
-
-                <div class="faq-accordion">
-                    <div class="faq-accordion__item is-open">
-                        <button type="button" class="faq-accordion__question">
-                            What tax deductions are available on home loans under the Indian Income Tax Act?
-                        </button>
-                        <div class="faq-accordion__answer">
-                            Under Section 80C, borrowers can claim deductions up to ₹1.5 Lakh per financial year on principal repayment. Under Section 24(b), deductions up to ₹2.0 Lakh can be claimed on interest paid for a self-occupied property. First-time buyers can also explore additional deductions under Section 80EEA subject to statutory limits.
-                        </div>
-                    </div>
-
-                    <div class="faq-accordion__item">
-                        <button type="button" class="faq-accordion__question">
-                            How does a floating interest rate differ from a fixed interest rate?
-                        </button>
-                        <div class="faq-accordion__answer">
-                            Floating interest rates fluctuate according to RBI's Repo-Linked Lending Rate (RLLR) over time, meaning your EMI or tenure automatically adjusts when rates change. Fixed interest rates remain constant for an initial period (usually 2-5 years) providing predictable installments. Floating rate home loans have zero prepayment penalty under RBI mandates.
-                        </div>
-                    </div>
-
-                    <div class="faq-accordion__item">
-                        <button type="button" class="faq-accordion__question">
-                            Can I claim stamp duty and registration expenses as a tax deduction?
-                        </button>
-                        <div class="faq-accordion__answer">
-                            Yes, stamp duty and registration fees paid during the acquisition year can be claimed as a tax deduction under Section 80C within the overall annual ceiling of ₹1.5 Lakh.
-                        </div>
-                    </div>
                 </div>
             </div>
 
