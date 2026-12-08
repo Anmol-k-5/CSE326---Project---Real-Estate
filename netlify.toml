@@ -2,4 +2,4 @@
 
 [build]
   publish = "_site"
-  command = "rm -rf _site && mkdir -p _site && cp -r index.html properties.html property-detail.html calculator.html saved.html contact.html css js _site/"
+  command = "rm -rf _site && mkdir -p _site && cp -r index.html properties.html property-detail.html calculator.html saved.html contact.html about.html css js _site/"
