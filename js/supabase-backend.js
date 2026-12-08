@@ -914,9 +914,10 @@
                     if (res.needsConfirmation) {
                         setAuthAlert(
                             'dnAuthAlert',
-                            'Account created! Please check your email inbox and click the confirmation link to activate your account.',
+                            'Account created! You can now log in with your email and password.',
                             'success'
                         );
+                        switchAuthTab('login');
                     } else {
                         closeAuthModal();
                         var displayName = (currentProfile && currentProfile.full_name) ? currentProfile.full_name.split(' ')[0] : 'member';
